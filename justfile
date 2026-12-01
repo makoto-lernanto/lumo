@@ -23,6 +23,10 @@ pruvoj:
 haketi:
 	bash tools/haketi.sh --kontroli
 
+# Komparu la orajn haketojn de x86_64 kaj arm64.
+paritateco:
+	bash tools/haketi.sh --paritateco
+
 # Publika dokumentaro sen mankaj priskriboj.
 dokumentaro:
 	RUSTDOCFLAGS='-D missing-docs' cargo doc --no-deps
@@ -34,6 +38,7 @@ kontroli:
 	bash tools/sen-cina.sh --kontroli
 	bash tools/pruvoj.sh --kontroli
 	bash tools/haketi.sh --kontroli
+	bash tools/haketi.sh --paritateco
 	cargo fmt --all -- --check
 	cargo clippy --all-targets -- -D warnings
 	cargo clippy --target aarch64-unknown-none -- -D warnings

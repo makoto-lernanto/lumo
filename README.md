@@ -2,10 +2,11 @@
 
 Pura Rust-rastrumilo por la grafika interfaco FluoU de MiKerno kaj Horizonto.
 
-> Stato: 0.3.0 — Fazo 3 preta, Fazo 4 (damaĝo) komencita; la deviga normo
+> Stato: 0.4.0 — Fazoj 1–4 pretaj; Fazo 5 (paritateco kaj plena pordego)
+> komencita; la deviga normo
 > estas [docs/LUMO.md](docs/LUMO.md).
 >
-> **Versio:** 0.3.0
+> **Versio:** 0.4.0
 
 ## Kio estas Lumo
 
@@ -90,9 +91,12 @@ just kontroli
 ```
 
 Ĝi kontrolas la version, la foreston de glitkomo kaj ĉina teksto, la
-pruvokatalogon, la orajn haketojn, la formaton, `clippy` sur ambaŭ arkoj, la
-testojn, la publikan dokumentaron kaj la eldonan konstruon. Kani mem ruliĝas
-nur en DI (`just miri` kaj `just permesiloj` restas apartaj).
+pruvokatalogon, la orajn haketojn, la piksela paritateco inter denaskaj
+`x86_64` kaj `arm64`-konstruoj, la formaton, `clippy` sur ambaŭ arkoj, la
+testojn, la publikan dokumentaron kaj la eldonan konstruon. Por paritateco
+instalu `clang`, `lld`, `qemu-user` kaj la Rust-celon
+`aarch64-unknown-linux-musl`. Kani mem ruliĝas nur en DI (`just miri` kaj
+`just permesiloj` restas apartaj).
 
 ## Subskribado
 

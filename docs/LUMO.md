@@ -1,8 +1,8 @@
 # Lumo — normiga gvidilo pri la rastrumilo de FluoU
 
-> Stato: 2026-11-26 · Fazo 3 preta, Fazo 4 komencita · celo 1.0 · MIT
+> Stato: 2026-12-01 · Fazoj 1–4 pretaj, Fazo 5 komencita · celo 1.0 · MIT
 >
-> **Versio:** 0.3.0
+> **Versio:** 0.4.0
 >
 > Ĉi tiu dokumento estas la deviga normo de Lumo, la sola rastrumilo
 > permesata por FluoU. Ĝi difinas la limojn, la objektojn, la rastrumadon,
@@ -373,6 +373,7 @@ konforma eraro.
   - `bash tools/sen-glitkomo.sh --kontroli` (neniu `f32`/`f64` en `src/`);
   - `bash tools/sen-cina.sh --kontroli` (neniu ĉina teksto en la fonta
     tavolo);
+  - `bash tools/haketi.sh --paritateco` ekde Fazo 5 (Q12);
   - `cargo fmt --all -- --check`;
   - `cargo clippy --all-targets -- -D warnings`;
   - `cargo clippy --target aarch64-unknown-none -- -D warnings`;
@@ -450,7 +451,7 @@ Fazo estas preta nur kiam ĉiuj jenaj estas veraj:
 | `miri-kontroli` | `cargo +nightly miri test` |
 | `kani-pretigi` | eltiras la pruvliston el `docs/PRUVOJ.md` |
 | `kani-kontroli` | matrico: unu pruvo po tasko, `--exact --harness`, templimoj de Q06 |
-| `paritateco` | haketoj de ambaŭ arkoj (ekde Fazo 5) |
+| `paritateco` | `tools/haketi.sh --paritateco`: ĉiuj fiksaĵoj sur `x86_64` kaj denaska `aarch64` sub `qemu-aarch64` (ekde Fazo 5) |
 
 Flava aŭ ruĝa pordego blokas la Fazon; oni riparas la kaŭzon, ne
 malŝaltas la kontrolon.
@@ -503,9 +504,11 @@ la malĉefan numeron; la lasta estas `1.0.0`.
 
 La detaloj, la evitindaj eraroj kaj la akceptkriterioj estas en §10.
 
-**Stato de la efektivigo (2026-11-26).** Fazoj 1–3 estas pretaj. Fazo 4
-(`0.4.0`, damaĝo) estas komencita; la nuna versio restas `0.3.0` ĝis la
-Difino de preta de §8.4 estas plenumita.
+**Stato de la efektivigo (2026-12-01).** Fazoj 1–4 estas pretaj; Fazo 4
+(`0.4.0`, damaĝo) estis akceptita post la verda loka pordego kaj DI
+#45960384174 la 2026-11-27. Fazo 5 (`0.5.0`, paritateco kaj plena pordego)
+estas komencita. La nuna versio estas `0.4.0`; ĝi ne estos pliigita al
+`0.5.0` ĝis Fazo 5 plenumas la Difinon de preta en §8.4.
 
 ---
 
@@ -735,10 +738,11 @@ ortangulojn; `rektanguloj` kaj `plena` elmontras la rezulton.
 `desegnu_damagon` akumulas la regionojn, kies pikseloj efektive ŝanĝiĝis.
 Ĉe saturiĝo ĝi konservative markas la tutan surfacon kaj starigas `plena`.
 
-**Stato (2026-11-26).** La publika API, la determinita du-surfaca testo,
+**Stato (2026-11-27).** La publika API, la determinita du-surfaca testo,
 la Kani-pruvo kaj la rendimenta mezuro estas aldonitaj. `just kontroli`,
-Miri kaj `cargo deny check` estas verdaj; la Kani-matrico ankoraŭ devas
-validi en DI, do Fazo 4 restas komencita kaj la versio ne estas pliigita.
+Miri kaj `cargo deny check` estas verdaj; DI #45960384174 validigis ankaŭ la
+tutan Kani-matricon. Ĉiuj bildaj haketoj de Fazo 3 restis senŝanĝaj; Fazo 4
+estas preta.
 
 ### 10.5. Fazo 5 — 0.5.0 «Paritateco kaj plena pordego»
 
@@ -747,13 +751,18 @@ ambaŭ arkoj, kaj la tuta kvalita pordego estas matrica kaj deviga.
 
 **Enhavo.**
 
-1. `tools/haketi.sh` kun du reĝimoj: `x86_64` sur la gastiganto kaj
-   `arm64` per `qemu-aarch64` aŭ la MiKerno-QEMU-harness.
-2. CI-tasko `paritateco`, kiu malsukcesas ĉe iu ajn diferenca bajto.
-3. `docs/PRUVOJ.md` kompleta; `tools/pruvoj.sh --kontroli` komparas ĝin kun
+1. `tools/haketi.sh --paritateco` konstruas la saman `haketi`-ekzemplon por
+   `x86_64` kaj `aarch64-unknown-linux-musl`, ruligas la duan per
+   `qemu-aarch64`, kaj komparas la SHA-256 de ĉiuj 14 fiksaĵoj kun unu la
+   alia kaj kun `docs/FIKSAĴOJ.md`.
+2. La loka `just kontroli` inkluzivas paritatecon; DI havas apartan
+   `paritateco`-taskon, kiu malsukcesas ĉe iu ajn diferenca bajto.
+3. La paritata tasko instalas/fiksas la Rust-celon, `clang`, `lld` kaj
+   `qemu-user`; ĝi ne uzas x86-64-binaranĵon sub etikedo `arm64`.
+4. `docs/PRUVOJ.md` kompleta; `tools/pruvoj.sh --kontroli` komparas ĝin kun
    la `#[kani::proof]`-atributoj.
-4. `tools/versio.sh`, `deny.toml` kaj la ses DI-taskoj de §8.5.
-5. Dokumentado de la haketa formo: nur videblaj pikseloj, eksplicita kanala
+5. `tools/versio.sh`, `deny.toml` kaj la DI-taskoj de §8.5.
+6. Dokumentado de la haketa formo: nur videblaj pikseloj, eksplicita kanala
    ordo, neniu padro.
 
 **Evitindaj eraroj.**
@@ -768,16 +777,23 @@ ambaŭ arkoj, kaj la tuta kvalita pordego estas matrica kaj deviga.
 - Uzi alian Rust-version ol la fiksitan; la pordego `DEVI` esti
   reproduktebla.
 - Miksi la kanalan ordon en la haketo (ARGB kontraŭ XRGB).
+- Uzi `usize`-dependan eligon aŭ platforman `cfg` en la desegnvojo; la
+  paritata provo devas ekzekuti denaskan `aarch64`-kodaĵon.
+- Ruli nur la du haketojn sur la sama komputilo; Fazo 5 komparas ĉiujn 14
+  videblajn fiksaĵojn, ne reprezentan specimenon.
 
 **Akcepto.**
 
-1. Ĉiuj kvin DI-taskoj verdaj; unu matrica tasko po pruvo; la katalogo
-   kongruas.
-2. Ĉiuj fiksaĵoj havas identan SHA-256 sur `x86_64` kaj `arm64` (D01, D03).
+1. `just kontroli` verda; ĉiuj DI-taskoj verdaj, inkluzive de ĉiu Kani-pruvo
+   kiel aparta matrica tasko kaj `paritateco`.
+2. Ĉiuj 14 fiksaĵoj havas identan SHA-256 sur `x86_64` kaj denaska `arm64`,
+   kaj kongruas kun la registritaj haketoj (D01, D03).
 3. `cargo deny check` verda laŭ la permeslisto de Q04.
 4. Miri verda; neniu `#[allow]` aŭ malfortigo en `src/`.
 5. `tools/versio.sh --kontroli` verda; versio `0.5.0` ĉie kongrua.
 6. La pordego estas dokumentita en `README.md` kaj ĉi tiu dokumento.
+7. La fazo ne estas markita preta kaj la versio ne estas pliigita antaŭ ol
+   la tuta Kani-matrico kaj la paritata DI-tasko finiĝas sukcese.
 
 ### 10.6. Fazo 6 — 0.6.0 «Kovrado 8 × 8 kaj optimumigo»
 
@@ -987,3 +1003,5 @@ La jenaj temoj estas ekster la frostigo kaj bezonas apartajn dokumentojn:
 | 2026-11-22 | Fazo 2 efektivigita (0.2.0): `RondaRekto` kun 4 × 4 superprovado, `Masko`, `Translokigo`/`Maltranslokigo`; ses kadraj haketoj, la pruvo `rondigo_kovrado_en_limoj` kaj `docs/RENDIMENTO.md` |
 | 2026-11-24 | Fazo 3 efektivigita (0.3.0): `Tiparo`, `Ordono::Glifoj`, la tiparaj fiksaĵoj de MiKerno, ses titolaj haketoj kaj la pruvo `glifo_indekso_en_limoj` |
 | 2026-11-26 | Aldonita la kunlaborprocedo kun GitHub Copilot; komencita Fazo 4: `Damaĝo` kaj `desegnu_damagon` |
+| 2026-11-27 | Fazo 4 akceptita (0.4.0) post verda DI #45960384174, inkluzive de la Kani-matrico |
+| 2026-12-01 | Komencita Fazo 5: denaska `aarch64`-haketa paritateco en loka pordego kaj DI |

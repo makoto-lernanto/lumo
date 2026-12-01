@@ -25,10 +25,15 @@ jobs:
         uses: dtolnay/rust-toolchain@1.100.0
         with:
           components: clippy, rustfmt
-          targets: aarch64-unknown-none
+          targets: aarch64-unknown-none, aarch64-unknown-linux-musl
 
       - name: Instali just
         uses: taiki-e/install-action@just
+
+      - name: Instali krucligilon kaj QEMU-user por paritateco
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends clang lld qemu-user
 
       - name: Ruli just kontroli
         run: just kontroli
@@ -72,6 +77,28 @@ jobs:
 
       - name: Ruli just miri
         run: just miri
+
+  # La saman fiksaĵon desegnas x86_64 kaj denaska aarch64-kodaĵo sub QEMU.
+  paritateco:
+    name: Piksela paritateco (x86_64 / arm64)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Elpreni la deponejon
+        uses: actions/checkout@v4
+
+      - name: Instali Rust 1.100.0 kaj la arm64-celon
+        uses: dtolnay/rust-toolchain@1.100.0
+        with:
+          targets: aarch64-unknown-linux-musl
+
+      - name: Instali krucligilon kaj QEMU-user
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends clang lld qemu-user
+
+      - name: Kompari ĉiujn orajn fiksaĵojn
+        run: bash tools/haketi.sh --paritateco
 
   # Kani bezonas la liston de la pruvoj por la matrico. `cargo kani list`
   # skribas `kani-list.json` kun la plenaj (modulaj) nomoj de la pruvoj.
